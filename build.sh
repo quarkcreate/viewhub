@@ -1,13 +1,13 @@
 #!/bin/zsh
-# 构建「跨机传文件」桌面小工具（原生 SwiftUI .app）+ 命令行版 chuanfile-cli
+# 构建 ViewHub 桌面 App（原生 SwiftUI）+ 命令行版 viewhub-cli
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$HERE"
 
-APP_NAME="跨机传文件"
+APP_NAME="ViewHub"
 APP="$HERE/build/$APP_NAME.app"
-BIN_NAME="ChuanFile"
+BIN_NAME="ViewHub"
 
 mkdir -p build
 
@@ -16,7 +16,7 @@ DEPLOY_TARGET="$(uname -m)-apple-macos13.0"
 
 echo "==> 编译 App 二进制"
 swiftc -O -swift-version 5 -target "$DEPLOY_TARGET" \
-  Sources/Core.swift Sources/UI.swift Sources/AppMain.swift \
+  Sources/Core.swift Sources/Remote.swift Sources/UI.swift Sources/AppMain.swift \
   -o "build/$BIN_NAME"
 
 echo "==> 组装 .app"
@@ -34,7 +34,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleDisplayName</key><string>$APP_NAME</string>
     <key>CFBundleName</key><string>$APP_NAME</string>
     <key>CFBundleExecutable</key><string>$BIN_NAME</string>
-    <key>CFBundleIdentifier</key><string>io.github.chuanfile.app</string>
+    <key>CFBundleIdentifier</key><string>io.github.viewhub.app</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
     <key>CFBundlePackageType</key><string>APPL</string>
@@ -75,10 +75,11 @@ codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || codesign --force --de
 echo "==> 编译命令行版"
 mkdir -p build/cli
 cat Sources/Core.swift Sources/CLIMain.swift > build/cli/main.swift
-swiftc -O -swift-version 5 -target "$DEPLOY_TARGET" build/cli/main.swift -o build/chuanfile-cli
+swiftc -O -swift-version 5 -target "$DEPLOY_TARGET" build/cli/main.swift -o build/viewhub-cli
 mkdir -p "$HOME/bin"
-cp build/chuanfile-cli "$HOME/bin/chuanfile"
-cp build/chuanfile-cli "$APP/Contents/MacOS/chuanfile-cli"
+cp build/viewhub-cli "$HOME/bin/viewhub"
+ln -sf "$HOME/bin/viewhub" "$HOME/bin/chuanfile"   # 兼容旧命令名
+cp build/viewhub-cli "$APP/Contents/MacOS/viewhub-cli"
 
 if [ "${1:-}" = "--install" ]; then
   echo "==> 安装到 /Applications"

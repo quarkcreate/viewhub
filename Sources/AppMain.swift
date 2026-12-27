@@ -1,12 +1,12 @@
 import SwiftUI
 
 @main
-struct ChuanFileApp: App {
+struct ViewHubApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = AppModel()
 
     var body: some Scene {
-        WindowGroup("跨机传文件") {
+        WindowGroup("ViewHub") {
             ContentView()
                 .environmentObject(model)
         }

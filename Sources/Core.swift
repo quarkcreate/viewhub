@@ -32,23 +32,65 @@ struct StoredConfig: Codable {
     var userOverrides: [String: String]?
     var keyPathOverrides: [String: String]?
     var targets: [TargetSpec]?
+    var language: String?          // "system"（默认）| "en" | "zh"
 }
 
 func chuanDir() -> URL {
     let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-    let dir = base.appendingPathComponent("ChuanFile", isDirectory: true)
+    let dir = base.appendingPathComponent("ViewHub", isDirectory: true)
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     return dir
 }
 
 func configURL() -> URL { chuanDir().appendingPathComponent("config.json") }
 
+/// 旧版目录（ChuanFile）的配置，用于自动迁移
+func legacyConfigURL() -> URL {
+    let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+    return base.appendingPathComponent("ChuanFile", isDirectory: true).appendingPathComponent("config.json")
+}
+
 func loadConfig() -> StoredConfig {
     if let data = try? Data(contentsOf: configURL()),
        let c = try? JSONDecoder().decode(StoredConfig.self, from: data) {
         return c
     }
+    if let data = try? Data(contentsOf: legacyConfigURL()),
+       let c = try? JSONDecoder().decode(StoredConfig.self, from: data) {
+        saveConfig(c)
+        return c
+    }
     return StoredConfig(lastTarget: nil, destByTarget: [:])
+}
+
+// MARK: - 语言（英文默认，简体中文可切换）
+
+/// 全局界面语言：true = 简体中文，false = English
+var gUseChinese: Bool = detectSystemChinese()
+
+func detectSystemChinese() -> Bool {
+    let env = ProcessInfo.processInfo.environment
+    if let v = env["VIEWHUB_LANG"]?.lowercased() {
+        if v.hasPrefix("zh") { return true }
+        if v.hasPrefix("en") { return false }
+    }
+    if let langs = UserDefaults.standard.stringArray(forKey: "AppleLanguages"), let first = langs.first {
+        return first.lowercased().hasPrefix("zh")
+    }
+    let lang = (env["LANG"] ?? env["LC_ALL"] ?? "").lowercased()
+    return lang.hasPrefix("zh")
+}
+
+/// 双语文本：英文在前、中文在后
+func L(_ en: String, _ zh: String) -> String { gUseChinese ? zh : en }
+
+/// 根据 config.language 应用语言设置（"system" / "en" / "zh"）
+func applyLanguage(_ setting: String?) {
+    switch (setting ?? "system").lowercased() {
+    case "zh": gUseChinese = true
+    case "en": gUseChinese = false
+    default: gUseChinese = detectSystemChinese()
+    }
 }
 
 /// 读取本机公钥（默认 ~/.ssh/id_ed25519.pub），用于生成「配置帮助」里的授权脚本
@@ -304,24 +346,29 @@ func checkTarget(_ target: TargetSpec) -> TargetState {
 func hintText(target: TargetSpec, state: TargetState) -> String {
     switch state {
     case .checking:
-        return "正在检测连接…"
+        return L("Checking connection…", "正在检测连接…")
     case .online(let h):
-        return "已连接 · \(h) · SSH 免密就绪"
+        return L("Connected · \(h) · SSH key ready", "已连接 · \(h) · SSH 免密就绪")
     case .authFailed(let h, let reason):
         let low = reason.lowercased()
         if low.contains("host key") || low.contains("known_hosts") || low.contains("identification has changed") {
-            return "\(h) 的主机密钥与本机记录不一致（可能重装过系统）。请在本机终端执行：ssh-keygen -R \(h) 后点「刷新连接」"
+            return L("\(h) host key does not match this Mac (reinstalled?). Run in Terminal: ssh-keygen -R \(h), then click Refresh",
+                     "\(h) 的主机密钥与本机记录不一致（可能重装过系统）。请在本机终端执行：ssh-keygen -R \(h) 后点「刷新连接」")
         }
         if target.os == "windows" {
-            return "\(h):22 已通，但 SSH 认证失败 —— 需在 Windows 上用管理员 PowerShell 运行一次授权脚本（点「配置帮助」）"
+            return L("\(h):22 reachable, but SSH auth failed — run the setup script in PowerShell (Admin) on Windows (see Help)",
+                     "\(h):22 已通，但 SSH 认证失败 —— 需在 Windows 上用管理员 PowerShell 运行一次授权脚本（点「配置帮助」）")
         }
-        return "\(h):22 已通，但本机公钥未被 \(target.shortName) 授权 —— 需在 \(target.shortName) 的终端里运行一次授权命令（点「配置帮助」）"
+        return L("\(h):22 reachable, but this Mac's public key is not authorized on \(target.shortName) — run the one-time authorize command there (see Help)",
+                 "\(h):22 已通，但本机公钥未被 \(target.shortName) 授权 —— 需在 \(target.shortName) 的终端里运行一次授权命令（点「配置帮助」）")
     case .offline:
         let eps = target.endpoints.joined(separator: " / ")
         if target.os == "windows" {
-            return "连不上 \(target.shortName)（\(eps):22）—— 确认 Tailscale 在线、目标机已开启 OpenSSH 服务器（点「配置帮助」）"
+            return L("Cannot reach \(target.shortName) (\(eps):22) — check Tailscale is online and OpenSSH Server is enabled (see Help)",
+                     "连不上 \(target.shortName)（\(eps):22）—— 确认 Tailscale 在线、目标机已开启 OpenSSH 服务器（点「配置帮助」）")
         }
-        return "连不上 \(target.shortName)（尝试了 \(eps):22）—— 确认电脑已开机联网（Tailscale 或同一局域网）并已授权本机公钥（点「配置帮助」）"
+        return L("Cannot reach \(target.shortName) (tried \(eps):22) — make sure it is online (Tailscale or same LAN) and this Mac's key is authorized (see Help)",
+                 "连不上 \(target.shortName)（尝试了 \(eps):22）—— 确认电脑已开机联网（Tailscale 或同一局域网）并已授权本机公钥（点「配置帮助」）")
     }
 }
 
@@ -424,8 +471,8 @@ func compareManifests(local: Manifest, remote: Manifest, caseInsensitive: Bool) 
     var total: Int64 = 0
     for e in local.entries {
         total += e.size
-        guard let rh = rmap[norm(e.key)] else { problems.append("目标机缺少：\(e.key)"); continue }
-        if rh != e.hash { problems.append("内容不一致：\(e.key)") }
+        guard let rh = rmap[norm(e.key)] else { problems.append(L("missing on target: \(e.key)", "目标机缺少：\(e.key)")); continue }
+        if rh != e.hash { problems.append(L("content differs: \(e.key)", "内容不一致：\(e.key)")) }
     }
     return VerifyResult(ok: problems.isEmpty, fileCount: local.entries.count, totalSize: total, problems: problems)
 }
@@ -451,7 +498,7 @@ final class Sender {
 
     func send(items: [URL], destRaw: String) -> Bool {
         let started = Date()
-        guard !items.isEmpty else { log("❌ 没有要发送的文件"); return false }
+        guard !items.isEmpty else { log(L("❌ Nothing to send", "❌ 没有要发送的文件")); return false }
 
         // 1. 找可达端点并确认免密
         guard let host = target.endpoints.first(where: { portOpen(host: $0) }) else {
@@ -464,11 +511,11 @@ final class Sender {
             return false
         }
         let destFull = normalizeDest(destRaw, target: target)
-        log("→ 目标：\(target.shortName) · \(target.user)@\(host) · 目标文件夹：\(destFull)")
+        log(L("→ Target: \(target.shortName) · \(target.user)@\(host) · Folder: \(destFull)", "→ 目标：\(target.shortName) · \(target.user)@\(host) · 目标文件夹：\(destFull)"))
 
         // 2. 确保目标文件夹存在
         if let err = ensureDest(host: host, destFull: destFull) {
-            log("❌ 创建目标文件夹失败：\(err)")
+            log(L("❌ Failed to create target folder: \(err)", "❌ 创建目标文件夹失败：\(err)"))
             return false
         }
 
@@ -479,10 +526,10 @@ final class Sender {
         }
         let elapsed = String(format: "%.1f", Date().timeIntervalSince(started))
         if okCount == items.count {
-            log("🎉 全部完成：\(okCount)/\(items.count) 项校验一致，总耗时 \(elapsed)s")
+            log(L("🎉 All done: \(okCount)/\(items.count) item(s) verified, \(elapsed)s", "🎉 全部完成：\(okCount)/\(items.count) 项校验一致，总耗时 \(elapsed)s"))
             return true
         }
-        log("⚠️ 发送结束：成功 \(okCount) 项，失败 \(items.count - okCount) 项，耗时 \(elapsed)s")
+        log(L("⚠️ Finished: \(okCount) succeeded, \(items.count - okCount) failed, \(elapsed)s", "⚠️ 发送结束：成功 \(okCount) 项，失败 \(items.count - okCount) 项，耗时 \(elapsed)s"))
         return false
     }
 
@@ -509,7 +556,7 @@ final class Sender {
             return false
         }
         let totalBytes = local.entries.reduce(Int64(0)) { $0 + $1.size }
-        log("⬆️ 发送 \(name)（\(local.entries.count) 个文件，\(fmtSize(totalBytes))）…")
+        log(L("⬆️ Sending \(name) (\(local.entries.count) file(s), \(fmtSize(totalBytes)))…", "⬆️ 发送 \(name)（\(local.entries.count) 个文件，\(fmtSize(totalBytes))）…"))
 
         // sftp 批量：cd 目标文件夹 → put -r（同名合并覆盖）
         let batch = "cd \(sftpQuote(destFull))\nput -r \(sftpQuote(item.standardizedFileURL.path))\n"
@@ -517,23 +564,23 @@ final class Sender {
         let r = runProcess(toolPath("sftp"), sshCommonArgs(target: target) + ["-b", "-", "\(target.user)@\(host)"],
                            stdin: batch, timeout: timeout)
         if r.status != 0 {
-            log("❌ 发送失败：\(name)：\(prettyErr(r))")
+            log(L("❌ Send failed: \(name): \(prettyErr(r))", "❌ 发送失败：\(name)：\(prettyErr(r))"))
             return false
         }
 
-        log("🔍 目标机计算 SHA256 并比对…")
+        log(L("🔍 Computing SHA256 on target and comparing…", "🔍 目标机计算 SHA256 并比对…"))
         let (remote, err) = remoteManifest(host: host, destFull: destFull, itemName: name)
         guard let remote else {
-            log("❌ 远程校验失败：\(name)：\(err)")
+            log(L("❌ Remote verification failed: \(name): \(err)", "❌ 远程校验失败：\(name)：\(err)"))
             return false
         }
         let vr = compareManifests(local: local, remote: remote, caseInsensitive: target.os == "windows")
         let elapsed = String(format: "%.1f", Date().timeIntervalSince(t0))
         if vr.ok {
-            log("✅ 校验一致：\(name) — \(vr.fileCount) 个文件，\(fmtSize(vr.totalSize))，耗时 \(elapsed)s")
+            log(L("✅ Verified: \(name) — \(vr.fileCount) file(s), \(fmtSize(vr.totalSize)), \(elapsed)s", "✅ 校验一致：\(name) — \(vr.fileCount) 个文件，\(fmtSize(vr.totalSize))，耗时 \(elapsed)s"))
             return true
         } else {
-            log("⚠️ 校验不一致：\(name)（耗时 \(elapsed)s）")
+            log(L("⚠️ Verification mismatch: \(name) (\(elapsed)s)", "⚠️ 校验不一致：\(name)（耗时 \(elapsed)s）"))
             for p in vr.problems.prefix(15) { log("   · \(p)") }
             if vr.problems.count > 15 { log("   · …另有 \(vr.problems.count - 15) 处不一致") }
             return false
