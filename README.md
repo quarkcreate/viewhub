@@ -31,13 +31,13 @@ config.example.json   Client config example
 **macOS** (Apple Silicon, macOS 13+):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install.sh | bash
+curl -fsSL https://cdn.jsdelivr.net/gh/quarkcreate/viewhub@main/scripts/install.sh | bash
 ```
 
 **Windows** (PowerShell 5+; installs the ViewHub shell + desktop shortcut, requires PowerShell 7):
 
 ```powershell
-irm https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install-windows.ps1 | iex
+irm https://cdn.jsdelivr.net/gh/quarkcreate/viewhub@main/scripts/install-windows.ps1 | iex
 ```
 
 The installers download the latest [Release](https://github.com/quarkcreate/viewhub/releases). Screen sharing needs no further setup — viewhub installs RustDesk on first use.

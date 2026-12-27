@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
   ViewHub one-line installer for Windows:
-    irm https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install-windows.ps1 | iex
+    irm https://cdn.jsdelivr.net/gh/quarkcreate/viewhub@main/scripts/install-windows.ps1 | iex
 
   Installs the ViewHub shell (ViewHub.ps1) + the direct-SSH file-transfer companion (MacSend.ps1)
   into %LOCALAPPDATA%\ViewHub and creates a Desktop shortcut. Requires PowerShell 7 (pwsh) to run ViewHub.
@@ -11,7 +11,16 @@ $ErrorActionPreference = 'Stop'
 $Repo = if ($env:VIEWHUB_REPO) { $env:VIEWHUB_REPO } else { 'quarkcreate/viewhub' }
 $Branch = if ($env:VIEWHUB_BRANCH) { $env:VIEWHUB_BRANCH } else { 'main' }
 $Dest = if ($env:VIEWHUB_INSTALL_DIR) { $env:VIEWHUB_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'ViewHub' }
-$Base = "https://raw.githubusercontent.com/$Repo/$Branch/windows"
+$Base = "https://cdn.jsdelivr.net/gh/$Repo@$Branch/windows"
+
+function Get-File([string]$url, [string]$out) {
+    $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+    if ($curl) {
+        & $curl.Source -fsSL -H 'User-Agent: ViewHub-Installer' $url -o $out
+        if ($LASTEXITCODE -eq 0) { return }
+    }
+    Invoke-WebRequest -UseBasicParsing -Uri $url -Headers @{ 'User-Agent' = 'ViewHub-Installer' } -OutFile $out
+}
 
 Write-Host "ViewHub installer (Windows)"
 New-Item -ItemType Directory -Force -Path $Dest | Out-Null
@@ -19,7 +28,7 @@ New-Item -ItemType Directory -Force -Path $Dest | Out-Null
 $files = @('ViewHub.ps1', 'MacSend.ps1', 'MacSend.config.example.json')
 foreach ($f in $files) {
     Write-Host "  -> $f"
-    Invoke-WebRequest -UseBasicParsing -Uri "$Base/$f" -OutFile (Join-Path $Dest $f)
+    Get-File "$Base/$f" (Join-Path $Dest $f)
 }
 
 # PowerShell 7 check

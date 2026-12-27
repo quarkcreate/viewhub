@@ -31,13 +31,13 @@ config.example.json   客户端配置示例
 **macOS**（Apple Silicon，macOS 13+）：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install.sh | bash
+curl -fsSL https://cdn.jsdelivr.net/gh/quarkcreate/viewhub@main/scripts/install.sh | bash
 ```
 
 **Windows**（PowerShell 5+；安装 ViewHub 外壳并建桌面快捷方式，运行需要 PowerShell 7）：
 
 ```powershell
-irm https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install-windows.ps1 | iex
+irm https://cdn.jsdelivr.net/gh/quarkcreate/viewhub@main/scripts/install-windows.ps1 | iex
 ```
 
 安装脚本会自动下载最新的 [Release](https://github.com/quarkcreate/viewhub/releases)。屏幕共享不用再做任何配置——首次使用时会自动安装 RustDesk。

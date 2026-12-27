@@ -17,13 +17,13 @@
 **macOS**（Apple Silicon）：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install.sh | bash
+curl -fsSL https://cdn.jsdelivr.net/gh/quarkcreate/viewhub@main/scripts/install.sh | bash
 ```
 
 **Windows**（PowerShell；安装 ViewHub 外壳并建桌面快捷方式，运行需要 PowerShell 7）：
 
 ```powershell
-irm https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install-windows.ps1 | iex
+irm https://cdn.jsdelivr.net/gh/quarkcreate/viewhub@main/scripts/install-windows.ps1 | iex
 ```
 
 ### 屏幕共享三步走

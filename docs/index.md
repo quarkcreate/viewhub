@@ -17,13 +17,13 @@ Send Files    ──►  Tailscale / LAN + SSH key + scp/sftp  ──►  SHA-25
 **macOS** (Apple Silicon):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install.sh | bash
+curl -fsSL https://cdn.jsdelivr.net/gh/quarkcreate/viewhub@main/scripts/install.sh | bash
 ```
 
 **Windows** (PowerShell, installs the ViewHub shell + desktop shortcut; needs PowerShell 7):
 
 ```powershell
-irm https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install-windows.ps1 | iex
+irm https://cdn.jsdelivr.net/gh/quarkcreate/viewhub@main/scripts/install-windows.ps1 | iex
 ```
 
 ### Screen sharing in 3 steps
