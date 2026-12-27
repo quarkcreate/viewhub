@@ -14,12 +14,19 @@ $Dest = if ($env:VIEWHUB_INSTALL_DIR) { $env:VIEWHUB_INSTALL_DIR } else { Join-P
 $Base = "https://cdn.jsdelivr.net/gh/$Repo@$Branch/windows"
 
 function Get-File([string]$url, [string]$out) {
-    $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
-    if ($curl) {
-        & $curl.Source -fsSL -H 'User-Agent: ViewHub-Installer' $url -o $out
-        if ($LASTEXITCODE -eq 0) { return }
+    for ($i = 1; $i -le 3; $i++) {
+        $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+        if ($curl) {
+            & $curl.Source -fsSL -H 'User-Agent: ViewHub-Installer' $url -o $out 2>$null
+            if ($LASTEXITCODE -eq 0) { return $true }
+        }
+        try {
+            Invoke-WebRequest -UseBasicParsing -Uri $url -Headers @{ 'User-Agent' = 'ViewHub-Installer' } -OutFile $out -ErrorAction Stop
+            return $true
+        } catch {}
+        Start-Sleep -Seconds 2
     }
-    Invoke-WebRequest -UseBasicParsing -Uri $url -Headers @{ 'User-Agent' = 'ViewHub-Installer' } -OutFile $out
+    return $false
 }
 
 Write-Host "ViewHub installer (Windows)"
@@ -28,7 +35,10 @@ New-Item -ItemType Directory -Force -Path $Dest | Out-Null
 $files = @('ViewHub.ps1', 'MacSend.ps1', 'MacSend.config.example.json')
 foreach ($f in $files) {
     Write-Host "  -> $f"
-    Get-File "$Base/$f" (Join-Path $Dest $f)
+    if (-not (Get-File "$Base/$f" (Join-Path $Dest $f))) {
+        if ($f -like '*.example.json') { Write-Host "     (optional, skipped)"; continue }
+        throw "Failed to download $f"
+    }
 }
 
 # PowerShell 7 check
