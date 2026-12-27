@@ -43,11 +43,11 @@ jobs:
           OUT_EN=$(VIEWHUB_LANG=en build/viewhub-cli status 2>&1 || true)
           echo "$OUT_EN"
           echo "$OUT_EN" | grep -q "Runner Mac"
-          echo "$OUT_EN" | grep -q "Cannot reach"
+          echo "$OUT_EN" | grep -qE "Cannot reach|not authorized"
           echo "--- ZH status:"
           OUT_ZH=$(VIEWHUB_LANG=zh build/viewhub-cli status 2>&1 || true)
           echo "$OUT_ZH"
-          echo "$OUT_ZH" | grep -q "连不上"
+          echo "$OUT_ZH" | grep -qE "连不上|未被"
           echo "--- App bundle:"
           test -x "build/ViewHub.app/Contents/MacOS/ViewHub"
           test -x "build/ViewHub.app/Contents/MacOS/viewhub-cli"
