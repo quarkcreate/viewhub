@@ -1,0 +1,10 @@
+{
+  "Hosts": [
+    { "Label": "Mac mini", "Ip": "100.64.0.10" },
+    { "Label": "MacBook Pro", "Ip": "100.64.0.11" }
+  ],
+  "User": "shortusername",
+  "Home": "/Users/shortusername",
+  "HostIndex": 0,
+  "Dest": "Downloads/"
+}

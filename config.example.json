@@ -1,0 +1,29 @@
+{
+  "destByTarget": {},
+  "targets": [
+    {
+      "id": "win-pc",
+      "name": "Windows 电脑",
+      "shortName": "Windows",
+      "os": "windows",
+      "user": "Administrator",
+      "endpoints": ["100.64.0.10"],
+      "keyPath": "~/.ssh/id_ed25519",
+      "home": "C:/Users/Administrator",
+      "defaultDest": "Desktop/",
+      "presets": ["Desktop/", "Downloads/", "Documents/"]
+    },
+    {
+      "id": "other-mac",
+      "name": "另一台 Mac",
+      "shortName": "Mac",
+      "os": "mac",
+      "user": "shortusername",
+      "endpoints": ["100.64.0.11", "other-mac.local"],
+      "keyPath": "~/.ssh/id_ed25519",
+      "home": "/Users/shortusername",
+      "defaultDest": "Downloads/",
+      "presets": ["Downloads/", "Desktop/", "Documents/"]
+    }
+  ]
+}

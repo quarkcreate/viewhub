@@ -1,0 +1,47 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: swiftc --version && sw_vers
+      - name: Build app + CLI
+        run: |
+          chmod +x build.sh
+          ./build.sh
+      - name: Package
+        run: |
+          mkdir -p dist
+          ditto -c -k --keepParent "build/跨机传文件.app" "dist/ChuanFile-macos-$(uname -m).zip"
+          cp build/chuanfile-cli dist/chuanfile-cli-macos-$(uname -m)
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChuanFile-macos-${{ runner.arch }}
+          path: dist/*
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+
+  check-windows-script:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check MacSend.ps1
+        shell: pwsh
+        run: |
+          $e = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD/windows/MacSend.ps1", [ref]$null, [ref]$e)
+          if ($e.Count) { $e | ForEach-Object { Write-Error $_ }; exit 1 }
+          Write-Host "MacSend.ps1 syntax OK"
