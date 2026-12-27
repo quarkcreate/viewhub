@@ -26,7 +26,23 @@ build.sh       One-command build (app + CLI)
 config.example.json   Client config example
 ```
 
-## Quick start (macOS)
+## One-line install
+
+**macOS** (Apple Silicon, macOS 13+):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install.sh | bash
+```
+
+**Windows** (PowerShell 5+; installs the ViewHub shell + desktop shortcut, requires PowerShell 7):
+
+```powershell
+irm https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install-windows.ps1 | iex
+```
+
+The installers download the latest [Release](https://github.com/quarkcreate/viewhub/releases). Screen sharing needs no further setup — viewhub installs RustDesk on first use.
+
+### Build from source (macOS)
 
 Requirements: macOS 13+, Xcode Command Line Tools.
 
@@ -62,8 +78,8 @@ viewhub-cli send <target-id> <folder> <local paths>...
 
 - **v0.1** Open-source scaffold: config-driven targets, generic setup scripts, MIT, CI, docs site
 - **v0.2** ViewHub rebrand: minimal remote-assistance home, RustDesk engine (route A), English/Chinese switch
-- **v0.3** One-click install scripts (`curl | bash`), Windows ViewHub shell, deeper RustDesk integration (read ID/password in-app when available), optional self-hosted relay
-- **v0.4** Optional route B: LAN auto-discovery + VNC/TightVNC over SSH (no third-party engine), signing & notarization
+- **v0.3 (current)** One-line installers for macOS / Windows, Windows ViewHub shell (`windows/ViewHub.ps1`: Share Screen / Connect / Send Files), bilingual Windows UI
+- **v0.4** Deeper RustDesk integration (show ID/password in-app where possible), optional self-hosted relay, optional route B: LAN auto-discovery + VNC/TightVNC over SSH, signing & notarization
 
 ## Security & privacy
 

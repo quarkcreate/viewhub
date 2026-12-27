@@ -12,6 +12,20 @@ Connect       ──►  enter partner ID  ──►  RustDesk asks for their pa
 Send Files    ──►  Tailscale / LAN + SSH key + scp/sftp  ──►  SHA-256 verified on both sides (advanced)
 ```
 
+## One-line install
+
+**macOS** (Apple Silicon):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install.sh | bash
+```
+
+**Windows** (PowerShell, installs the ViewHub shell + desktop shortcut; needs PowerShell 7):
+
+```powershell
+irm https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install-windows.ps1 | iex
+```
+
 ### Screen sharing in 3 steps
 
 1. Install ViewHub on both Macs / Windows PCs.
@@ -79,5 +93,5 @@ Location: `~/Library/Application Support/ViewHub/config.json` (macOS). The app c
 
 - **v0.1** Open-source scaffold, config-driven targets, CI, docs
 - **v0.2** ViewHub home (Share Screen / Connect / Send Files), RustDesk engine, bilingual UI
-- **v0.3** One-click install scripts, Windows ViewHub shell, deeper RustDesk integration, optional self-hosted relay
-- **v0.4** Optional VNC/TightVNC over SSH route, signing & notarization
+- **v0.3 (current)** One-line installers (macOS + Windows), Windows ViewHub shell (Share Screen / Connect / Send Files), bilingual Windows UI
+- **v0.4** Deeper RustDesk integration, optional self-hosted relay, optional VNC/TightVNC over SSH route, signing & notarization

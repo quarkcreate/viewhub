@@ -26,7 +26,23 @@ build.sh       一键构建 App + CLI
 config.example.json   客户端配置示例
 ```
 
-## 快速开始（macOS）
+## 一行命令安装
+
+**macOS**（Apple Silicon，macOS 13+）：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install.sh | bash
+```
+
+**Windows**（PowerShell 5+；安装 ViewHub 外壳并建桌面快捷方式，运行需要 PowerShell 7）：
+
+```powershell
+irm https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install-windows.ps1 | iex
+```
+
+安装脚本会自动下载最新的 [Release](https://github.com/quarkcreate/viewhub/releases)。屏幕共享不用再做任何配置——首次使用时会自动安装 RustDesk。
+
+### 从源码构建（macOS）
 
 要求：macOS 13+、Xcode Command Line Tools。
 
@@ -62,8 +78,8 @@ viewhub-cli send <目标ID> <目标文件夹> <本地路径>...
 
 - **v0.1** 开源打底：配置驱动目标机、通用授权脚本、MIT、CI、文档站
 - **v0.2** ViewHub 改版：极简远程协助首页、RustDesk 引擎（路线 A）、中英文切换
-- **v0.3** 一键安装脚本（`curl | bash`）、Windows 版 ViewHub 外壳、更深入的 RustDesk 集成（能读取时在 App 内显示 ID/密码）、可选中继自建
-- **v0.4** 可选路线 B：局域网自动发现 + VNC/TightVNC over SSH（不依赖第三方引擎）、应用签名公证
+- **v0.3（当前）** macOS / Windows 一行命令安装脚本、Windows 版 ViewHub 外壳（`windows/ViewHub.ps1`：共享屏幕 / 连接屏幕 / 传文件）、Windows 双语界面
+- **v0.4** 更深入的 RustDesk 集成（能读取时在 App 内显示 ID/密码）、可选中继自建、可选路线 B（局域网自动发现 + VNC/TightVNC over SSH）、应用签名公证
 
 ## 安全与隐私
 

@@ -12,6 +12,20 @@
 传文件    ──►  Tailscale / 局域网 + SSH 密钥 + scp/sftp  ──►  两端 SHA-256 校验（进阶）
 ```
 
+## 一行命令安装
+
+**macOS**（Apple Silicon）：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install.sh | bash
+```
+
+**Windows**（PowerShell；安装 ViewHub 外壳并建桌面快捷方式，运行需要 PowerShell 7）：
+
+```powershell
+irm https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install-windows.ps1 | iex
+```
+
 ### 屏幕共享三步走
 
 1. 两台电脑（Mac 或 Windows）各装好 ViewHub。
@@ -79,5 +93,5 @@
 
 - **v0.1** 开源打底、配置驱动目标机、CI、文档
 - **v0.2** ViewHub 首页（共享屏幕 / 连接屏幕 / 传文件）、RustDesk 引擎、中英双语
-- **v0.3** 一键安装脚本、Windows ViewHub 外壳、更深入的 RustDesk 集成、可选中继自建
-- **v0.4** 可选 VNC/TightVNC over SSH 路线、应用签名公证
+- **v0.3（当前）** 一行命令安装脚本（macOS + Windows）、Windows ViewHub 外壳（共享屏幕 / 连接屏幕 / 传文件）、Windows 双语界面
+- **v0.4** 更深入的 RustDesk 集成、可选中继自建、可选 VNC/TightVNC over SSH 路线、应用签名公证
