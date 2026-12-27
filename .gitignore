@@ -5,3 +5,4 @@ build/
 # 不要提交真实的配置文件（包含 IP / 用户名 / 密钥路径等）
 config.json
 MacSend.config.json
+dist/
