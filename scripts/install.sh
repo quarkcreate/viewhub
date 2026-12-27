@@ -49,7 +49,7 @@ if [ ! -w "$DEST" ]; then
   say "❌ No write permission to $DEST. Rerun with sudo, or set VIEWHUB_INSTALL_DIR=~/Applications"
   exit 1
 fi
-say "→ Installing to $APP…"
+say "→ Installing to ${APP}…"
 rm -rf "$APP"
 cp -R "$SRC_APP" "$APP"
 xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
