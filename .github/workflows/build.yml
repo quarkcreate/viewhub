@@ -17,15 +17,50 @@ jobs:
         run: |
           chmod +x build.sh
           ./build.sh
+      - name: Smoke test CLI (isolated runner config)
+        run: |
+          mkdir -p "$HOME/Library/Application Support/ViewHub"
+          cat > "$HOME/Library/Application Support/ViewHub/config.json" <<'JSON'
+          {
+            "destByTarget": {},
+            "targets": [
+              {
+                "id": "self-mac",
+                "name": "Runner Mac",
+                "shortName": "Runner",
+                "os": "mac",
+                "user": "runner",
+                "endpoints": ["127.0.0.1"],
+                "keyPath": "~/.ssh/id_ed25519",
+                "home": "/Users/runner",
+                "defaultDest": "Downloads/",
+                "presets": ["Downloads/"]
+              }
+            ]
+          }
+          JSON
+          echo "--- EN status:"
+          OUT_EN=$(VIEWHUB_LANG=en build/viewhub-cli status 2>&1 || true)
+          echo "$OUT_EN"
+          echo "$OUT_EN" | grep -q "Runner Mac"
+          echo "$OUT_EN" | grep -q "Cannot reach"
+          echo "--- ZH status:"
+          OUT_ZH=$(VIEWHUB_LANG=zh build/viewhub-cli status 2>&1 || true)
+          echo "$OUT_ZH"
+          echo "$OUT_ZH" | grep -q "连不上"
+          echo "--- App bundle:"
+          test -x "build/ViewHub.app/Contents/MacOS/ViewHub"
+          test -x "build/ViewHub.app/Contents/MacOS/viewhub-cli"
+          echo "smoke tests passed"
       - name: Package
         run: |
           mkdir -p dist
-          ditto -c -k --keepParent "build/跨机传文件.app" "dist/ChuanFile-macos-$(uname -m).zip"
-          cp build/chuanfile-cli dist/chuanfile-cli-macos-$(uname -m)
+          ditto -c -k --keepParent "build/ViewHub.app" "dist/ViewHub-macos-$(uname -m).zip"
+          cp build/viewhub-cli dist/viewhub-cli-macos-$(uname -m)
           ls -la dist
       - uses: actions/upload-artifact@v4
         with:
-          name: ChuanFile-macos-${{ runner.arch }}
+          name: ViewHub-macos-${{ runner.arch }}
           path: dist/*
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
