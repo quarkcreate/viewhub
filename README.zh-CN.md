@@ -31,7 +31,7 @@ config.example.json   客户端配置示例
 **macOS**（Apple Silicon，macOS 13+）：
 
 ```sh
-curl -fsSL https://cdn.jsdelivr.net/gh/quarkcreate/viewhub@main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install.sh | bash
 ```
 
 **Windows**（PowerShell 5+；安装 ViewHub 外壳并建桌面快捷方式，运行需要 PowerShell 7）：

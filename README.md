@@ -31,7 +31,7 @@ config.example.json   Client config example
 **macOS** (Apple Silicon, macOS 13+):
 
 ```sh
-curl -fsSL https://cdn.jsdelivr.net/gh/quarkcreate/viewhub@main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install.sh | bash
 ```
 
 **Windows** (PowerShell 5+; installs the ViewHub shell + desktop shortcut, requires PowerShell 7):

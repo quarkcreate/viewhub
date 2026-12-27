@@ -1,6 +1,6 @@
 #!/bin/bash
 # ViewHub one-line installer for macOS
-#   curl -fsSL https://cdn.jsdelivr.net/gh/quarkcreate/viewhub@main/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/quarkcreate/viewhub/main/scripts/install.sh | bash
 # Env: VIEWHUB_INSTALL_DIR (default /Applications), VIEWHUB_NO_OPEN=1, VIEWHUB_REPO
 set -euo pipefail
 
